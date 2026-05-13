@@ -1,0 +1,16 @@
+# Virtual environment
+venv/
+
+# Python cache
+__pycache__/
+*.pyc
+
+# Streamlit
+.streamlit/
+
+# Data cache (keep seed data, ignore user caches)
+data/cache/
+
+# IDE
+.vscode/
+.idea/
