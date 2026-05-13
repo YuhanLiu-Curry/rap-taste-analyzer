@@ -84,6 +84,12 @@ def get_playlist_all_tracks(playlist_id: int, limit: int = 500) -> Optional[dict
     return _get(url, params={"id": playlist_id, "limit": limit, "offset": 0})
 
 
+def get_playlist_songs(playlist_id: int) -> Optional[dict]:
+    """获取歌单歌曲列表（明文接口，返回前10首）。"""
+    url = f"{BASE_URL}/api/playlist/detail"
+    return _get(url, params={"id": playlist_id})
+
+
 # ── 歌曲相关 ──
 
 def get_song_detail(song_ids: list[int]) -> Optional[dict]:
@@ -111,6 +117,20 @@ def search_songs(keyword: str, limit: int = 10) -> Optional[dict]:
     """搜索歌曲 — 明文接口。"""
     url = f"{BASE_URL}/api/search/get"
     return _get(url, params={"s": keyword, "type": 1, "limit": limit})
+
+
+def search_users(keyword: str, limit: int = 10) -> Optional[dict]:
+    """搜索用户（按昵称匹配）— 明文接口。"""
+    url = f"{BASE_URL}/api/search/get"
+    return _get(url, params={"s": keyword, "type": 1002, "limit": limit})
+
+
+# ── 用户相关 ──
+
+def get_user_playlists(uid: int, limit: int = 50) -> Optional[dict]:
+    """获取用户创建+收藏的歌单列表 — 明文接口。"""
+    url = f"{BASE_URL}/api/user/playlist"
+    return _get(url, params={"uid": uid, "limit": limit})
 
 
 # ── 缓存工具 ──

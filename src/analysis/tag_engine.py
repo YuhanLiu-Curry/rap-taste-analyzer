@@ -77,6 +77,49 @@ def lookup_region(artist: str) -> Optional[str]:
     return RAPPER_REGION.get(artist) or RAPPER_REGION.get(artist.lower())
 
 
+RAP_COMMENT_KW = [
+    "flow", "punchline", "押韵", "韵脚", "beat", "说唱", "rap",
+    "hiphop", "hip-hop", "trap", "boombap", "diss", "freestyle",
+    "battle", "cypher", "mixtape", "verse", "hook", "采样",
+    "腔调", "verse", "drill", "boom bap", "gangsta",
+    "rapper", "说唱歌手", "中文说唱", "cdc", "csc", "红花会",
+]
+
+RAP_SONG_EXCLUDE = [
+    "伴奏", "纯音乐", "轻音乐", "白噪音", "睡觉", "冥想",
+    "instrumental", "beat", "练习", "背景音乐",
+]
+
+
+def is_likely_rap(artist: str = "", song_name: str = "", comments: list[str] = None) -> tuple[bool, str]:
+    """判断一首歌是否是说唱。
+
+    Returns:
+        (is_rap, reason) — is_rap 为 True 表示大概率是说唱，
+        reason 说明判断依据或不确定原因。
+    """
+    reasons = []
+
+    # 过滤1: 歌名黑名单
+    name_lower = song_name.lower()
+    for kw in RAP_SONG_EXCLUDE:
+        if kw.lower() in name_lower:
+            return False, f"歌名含「{kw}」"
+
+    # 过滤2: 歌手在rapper数据库
+    if artist and lookup_region(artist):
+        return True, f"已知rapper: {artist}"
+
+    # 过滤3: 评论含说唱关键词
+    if comments:
+        full_text = " ".join(comments).lower()
+        hits = [kw for kw in RAP_COMMENT_KW if kw.lower() in full_text]
+        if hits:
+            return True, f"评论含说唱术语: {', '.join(hits[:3])}"
+
+    return False, "未匹配到说唱特征（非已知rapper且评论无说唱关键词）"
+
+
 # ============================================================
 # 1. 标签词库 v2
 # ============================================================
